@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StyleCut</title>
+<meta name="description" content="Give StyleCut reference videos, your raw footage and your script. It learns the editing style, writes the brief and renders the edit. You approve every step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product site for video editors and agencies, confident and practical
+   IDEA an editing timeline: the page reads like a cut, reference in, plan, render out
+   PICTURE the app itself: a frame mid-edit (side chart beside the speaker) over its timeline of graphic blocks and the zoom curve
+   COLOUR white ground, ink, amber accent field, warm panel tint; night: deep graphite with the same amber
+   TYPE Poppins 700 for titles, Poppins 400/500 for text
+   LAYOUT title and actions across the top, the app picture full width beneath; stacks title, picture, actions on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#14161a,#f1efe9);--muted:light-dark(#5d626b,#a6a9b0);--line:light-dark(#e8e3da,#2b2d33);--panel:light-dark(#fdf0df,#22201c);--card:light-dark(#ffffff,#1a1b1f);--amber:#f5a623;--frame:#2a2622}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding-block:clamp(48px,6vw,96px)}
+nav{display:flex;align-items:center;gap:22px;padding:18px max(5vw,16px);max-width:1240px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none}
+.mark{width:24px;height:24px;border-radius:7px;background:var(--amber);box-shadow:inset -7px -7px 0 rgba(0,0,0,.14)}
+nav .links{display:flex;gap:20px;flex:1;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--muted);font-weight:500;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1.5px solid var(--line);background:var(--card)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.amber{background:var(--amber);color:#14161a;border-color:var(--amber)}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+h1{font-size:clamp(36px,5.2vw,58px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+p{margin:0}
+.lead{font-size:18px;color:var(--muted);max-width:62ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:end;padding-top:clamp(24px,4vw,56px)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.app{margin-top:clamp(28px,4vw,48px);background:var(--panel);border-radius:28px;padding:clamp(14px,2.4vw,28px);display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+.side{display:flex;flex-direction:column;gap:8px}
+.st{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.st i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#2f9e6e;color:#fff;flex:none}
+.st.on{outline:2px solid var(--amber)}
+.st.todo i{background:var(--line);color:var(--muted)}
+.stage{display:flex;flex-direction:column;gap:14px}
+.frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--frame)}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.tl{background:var(--card);border-radius:14px;padding:12px 14px}
+.tl .lane{position:relative;height:30px;margin-bottom:6px}
+.tl .b{position:absolute;top:0;height:30px;border-radius:7px;font-size:12px;font-weight:600;padding:5px 8px;white-space:nowrap;overflow:hidden;color:#14161a;background:var(--amber)}
+.tl .b.k{background:var(--ink);color:var(--bg)}
+.tl svg{display:block;width:100%;height:44px}
+.tl .cap{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:30px}
+.step{border-top:3px solid var(--ink);padding-top:16px}
+.step b{display:block;font-size:44px;line-height:1;color:var(--amber);margin-bottom:10px}
+.step p{color:var(--muted);font-size:15px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.list{display:grid;gap:12px;margin-top:18px}
+.list div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.list span{width:28px;height:28px;border-radius:8px;background:var(--amber);display:grid;place-items:center;font-weight:700;color:#14161a;font-size:14px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;overflow-x:auto}
+.plan table{width:100%;border-collapse:collapse;font-size:14px}
+.plan th{text-align:left;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.plan td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.plan .tg{font-size:12px;font-weight:700;background:var(--panel);color:#9a5d00;padding:2px 8px;border-radius:6px}
+.plan .ok{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:600;border-radius:99px;padding:4px 12px;background:#e3f5ec;color:#2f9e6e}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:28px}
+.tp{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tp .pic{aspect-ratio:16/9;background:var(--frame);position:relative}
+.tp .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.tp div.t{padding:14px 16px}
+.tp p{color:var(--muted);font-size:14px}
+.amberband{background:var(--amber);color:#14161a}
+.amberband .lead{color:#3b2a06}
+.out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:26px}
+.out div{background:rgba(255,255,255,.55);border-radius:16px;padding:18px}
+.out p{font-size:15px;color:#3b2a06}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 40px;margin-top:22px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:28px}
+details p{color:var(--muted);margin-top:8px}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:28px;padding:clamp(28px,4vw,52px)}
+.cta .lead{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;padding-block:32px;border-top:1px solid var(--line)}
+@media(max-width:900px){.hero,.ctrl,.faq{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.out{grid-template-columns:repeat(2,minmax(0,1fr))}.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto}.st{flex:none}}
+@media(max-width:600px){.steps,.out{grid-template-columns:minmax(0,1fr)}nav .links{display:none}}
+@media(prefers-reduced-motion:no-preference){.draw{stroke-dasharray:900;stroke-dashoffset:900;animation:d 2.4s .4s ease-out forwards}@keyframes d{to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><span class="mark"></span>StyleCut</a>
+  <div class="links"><a href="#how">How it works</a><a href="#control">Your control</a><a href="#templates">Templates</a><a href="#faq">Questions</a></div>
+  <a class="btn" href="/app">Sign in</a>
+</nav>
+
+<header class="wrap">
+  <div class="hero">
+    <h1>Edit your footage in the style of any channel</h1>
+    <div>
+      <p class="lead">Give StyleCut a few reference videos or a YouTube channel, your raw footage and your script. It studies the editing, writes the brief, and renders the cut. Nothing moves forward until you approve it.</p>
+      <div class="actions"><a class="btn main" href="/app">Start a project</a><a class="btn" href="#how">See how it works</a></div>
+    </div>
+  </div>
+
+  <div class="app" aria-label="The StyleCut editor mid-project">
+    <div class="side">
+      <div class="st"><i>✓</i>References</div>
+      <div class="st"><i>✓</i>Style profile</div>
+      <div class="st"><i>✓</i>Footage &amp; script</div>
+      <div class="st on"><i style="background:var(--amber);color:#14161a">4</i>Brief &amp; plan</div>
+      <div class="st todo"><i>5</i>Render</div>
+    </div>
+    <div class="stage">
+      <div class="frame">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Video frame: a chart builds on the left while the speaker talks on the right">
+          <defs><linearGradient id="room" x1="0" x2="1"><stop offset="0" stop-color="#5d5247"/><stop offset="1" stop-color="#2d2823"/></linearGradient>
+          <linearGradient id="dim" x1="0" x2="1"><stop offset="0" stop-color="#0a0a0c" stop-opacity=".8"/><stop offset=".55" stop-color="#0a0a0c" stop-opacity=".55"/><stop offset=".75" stop-color="#0a0a0c" stop-opacity="0"/></linearGradient></defs>
+          <rect width="1600" height="900" fill="url(#room)"/>
+          <rect x="930" y="120" width="330" height="250" rx="10" fill="#e9e1d3" opacity=".25"/>
+          <rect x="1320" y="330" width="80" height="120" rx="12" fill="#f3d9a6" opacity=".7"/>
+          <ellipse cx="1180" cy="400" rx="105" ry="130" fill="#17140f"/>
+          <path d="M880 900c30-230 160-330 300-330s270 100 300 330z" fill="#1d2a44"/>
+          <rect width="1600" height="900" fill="url(#dim)"/>
+          <text x="110" y="150" fill="#fff" font-family="Poppins" font-weight="700" font-size="64">October 2026</text>
+          <text x="110" y="205" fill="#fff" opacity=".72" font-family="Poppins" font-size="28">Same 500 stocks, two ways to hold them</text>
+          <line x1="130" x2="620" y1="560" y2="560" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-dasharray="10 10"/>
+          <polyline class="draw" points="130,560 620,605" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <polyline class="draw" points="130,560 620,300" fill="none" stroke="#f5a623" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="620" cy="300" r="11" fill="#f5a623"/><circle cx="620" cy="605" r="11" fill="#fff"/>
+          <text x="620" y="270" text-anchor="end" fill="#f5a623" font-family="Poppins" font-weight="700" font-size="36">Equal weight +4.95%</text>
+          <text x="620" y="660" text-anchor="end" fill="#fff" font-family="Poppins" font-weight="700" font-size="36">SPY −0.91%</text>
+          <path d="M648 300h14v305h-14" fill="none" stroke="#f5a623" stroke-width="5"/>
+          <text x="800" y="840" text-anchor="middle" fill="#fff" font-family="Poppins" font-weight="600" font-size="40" style="paint-order:stroke;stroke:#000;stroke-opacity:.45;stroke-width:6px">the S&amp;P 500 fund that most</text>
+        </svg>
+      </div>
+      <div class="tl" aria-label="Timeline">
+        <div class="lane" id="lane"></div>
+        <svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><polyline id="zoom" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="cap"><span>Graphics, timed to the words</span><span>Zoom in and out over time</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="small" style="font-size:13px;color:var(--muted);margin-top:10px">Example project shown: a one-minute hook edited from a talking-head recording.</p>
+</header>
+
+<section class="band wrap" id="how">
+  <h2>From references to a finished cut in five approved steps</h2>
+  <p class="lead">Each step produces something you can read and change. The next step only runs on what you approved.</p>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Add references</h3><p>Paste video links or a channel handle. StyleCut samples frames at every cut and reads the captions.</p></div>
+    <div class="step"><b>2</b><h3>Approve the style</h3><p>A style profile: colours, type, zoom habits, caption style, pacing and each graphic it uses, with timestamps back to the source.</p></div>
+    <div class="step"><b>3</b><h3>Upload footage</h3><p>Raw video, optional separate audio, your script and notes. Click the speaker's face so zooms centre on it.</p></div>
+    <div class="step"><b>4</b><h3>Review the plan</h3><p>A written editing brief plus the exact edit: every graphic, every zoom, every caption rule. Preview any moment as a still.</p></div>
+    <div class="step"><b>5</b><h3>Render</h3><p>Voice clean-up, colour grade, smooth zooms, graphics and captions, exported as an MP4.</p></div>
+  </div>
+</section>
+
+<section class="band wrap" id="control">
+  <div class="ctrl">
+    <div>
+      <h2>You decide everything the model suggests</h2>
+      <p class="lead">The model drafts; you edit. Every setting is a field, and every graphic is a row you can retime, rewrite or delete.</p>
+      <div class="list">
+        <div><span>A</span><p><b>Style.</b> Swap colours and fonts, switch zooms between smooth and hard cuts, turn captions on, off or boxed.</p></div>
+        <div><span>B</span><p><b>Graphics.</b> Change start and end times, the words on a card, chart values and labels, or the icons on a name tag.</p></div>
+        <div><span>C</span><p><b>Camera.</b> Add or move zoom keys, and mark which moves are cuts.</p></div>
+        <div><span>D</span><p><b>Facts.</b> Numbers go on screen only when they are in your script or notes. Anything missing is flagged, not invented.</p></div>
+      </div>
+    </div>
+    <div class="plan" aria-label="Example edit plan">
+      <table>
+        <thead><tr><th>Start</th><th>End</th><th>Graphic</th><th>On screen</th></tr></thead>
+        <tbody>
+          <tr><td>0:04.9</td><td>0:19.9</td><td><span class="tg">side_chart</span></td><td>October 2026, two lines</td></tr>
+          <tr><td>0:19.9</td><td>0:24.3</td><td><span class="tg">kinetic_card</span></td><td>Biggest gap since 2009</td></tr>
+          <tr><td>0:32.2</td><td>0:35.6</td><td><span class="tg">icon_tags</span></td><td>Nvidia, Apple, Microsoft</td></tr>
+          <tr><td>0:36.6</td><td>0:41.0</td><td><span class="tg">kinetic_card</span></td><td>It's one position.</td></tr>
+        </tbody>
+      </table>
+      <div class="ok"><span class="chip">Plan approved</span><a class="btn amber" href="/app">Render</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band wrap" id="templates">
+  <h2>Seven graphic templates, styled by your profile</h2>
+  <p class="lead">Every template takes the profile's colours and fonts, and its timing comes from the transcript. Templates are plain HTML files, so your team can add its own.</p>
+  <div class="tpls" id="tpls"></div>
+</section>
+
+<section class="band amberband">
+  <div class="wrap">
+    <h2>What the render does</h2>
+    <p class="lead">The same steps an editor would take on every video, done the same way each time.</p>
+    <div class="out">
+      <div><h3>Voice</h3><p>Removes hum, reduces room noise, adds clarity, and sets loudness to YouTube's -14 LUFS.</p></div>
+      <div><h3>Grade</h3><p>Pulls down harsh highlights, lifts blacks a little, and warms skin tones to the profile's settings.</p></div>
+      <div><h3>Camera</h3><p>Slow push-ins and pull-outs, eased zooms on key lines, and side shifts that make room for graphics.</p></div>
+      <div><h3>Captions</h3><p>Word-timed, short chunks, plain text or boxed, hidden while a text card already shows the words.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band wrap" id="faq">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>Which references work best?</summary><p>Two to five videos from the same channel and format. Long-form talking-head videos with graphics give the richest profile. Use references you have the right to study.</p></details>
+    <details><summary>Which AI does the analysis?</summary><p>OpenAI's vision models, through your own API key. You choose the model in settings. Transcripts run on the server with Whisper.</p></details>
+    <details><summary>Can my editor finish it in Premiere or After Effects?</summary><p>You get the MP4, the editing brief and the plan as JSON with every time and value. A direct project-file export is not built yet.</p></details>
+    <details><summary>Does it make up numbers for charts?</summary><p>No. Charts and cards only use figures from your script, transcript or notes. If a graphic needs data you have not given, the plan flags it.</p></details>
+    <details><summary>How long does a render take?</summary><p>On a standard 4-core server, about three to four minutes per minute of 1080p video.</p></details>
+    <details><summary>Can I host it myself?</summary><p>Yes. It ships as Docker containers: web app, render worker and Redis. Files stay on your server.</p></details>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:clamp(40px,5vw,72px)">
+  <div class="cta"><div><h2 style="margin-bottom:8px">Start with one reference and one minute of footage</h2><p class="lead">You will see the style profile before anything is rendered.</p></div>
+  <a class="btn amber" href="/app">Start a project</a></div>
+</section>
+
+<footer class="wrap"><span><b>StyleCut</b> by Teaddle Media</span><span>Reference videos remain the property of their creators.</span></footer>
+
+<script>
+{
+  const graphics=[[4.9,19.9,'side chart',0],[19.9,24.3,'text card',1],[32.2,35.6,'icon tags',0],[36.6,41,'text card',1]];
+  const D=58;
+  document.getElementById('lane').innerHTML=graphics.map(([s,e,n,k])=>`<div class="b${k?' k':''}" style="left:${s/D*100}%;width:${(e-s)/D*100}%">${n}</div>`).join('');
+  const keys=[[0,1],[1.6,1.04],[2,1.14],[2.5,1.14],[3,1.02],[4.88,1.05],[4.89,1.3],[19.8,1.37],[19.9,1.06],[28.5,1],[28.9,1.14],[29.6,1.14],[30.2,1.03],[35.4,1.02],[35.8,1.12],[42.4,1.02],[42.8,1.12],[45.6,1.15],[46.2,1.02],[51.3,1.07],[54,1.03],[54.5,1.12],[58,1.18]];
+  const ease=u=>u*u*u*(u*(u*6-15)+10);
+  const z=t=>{for(let i=0;i<keys.length-1;i++){const[a,za]=keys[i],[b,zb]=keys[i+1];if(t>=a&&t<b)return za+(zb-za)*ease((t-a)/(b-a));}return keys.at(-1)[1];};
+  document.getElementById('zoom').setAttribute('points',Array.from({length:240},(_,i)=>{const t=i/239*D;return `${i/239*1000},${40-(z(t)-1)*90}`;}).join(' '));
+
+  const T=[
+   ['Text card','A full-screen card; words appear as they are spoken, with one marked phrase.','<rect width="320" height="180" fill="#fff"/><rect x="16" y="16" width="288" height="148" rx="14" fill="#fdf0df"/><text x="160" y="84" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="20" fill="#111">The S&amp;P 500 isn\'t</text><rect x="92" y="98" width="136" height="26" rx="5" fill="#f5a623"/><text x="160" y="118" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="20" fill="#111">the market.</text>'],
+   ['Side chart','A line or slope chart builds on a dimmed side while the speaker keeps talking.','<rect width="320" height="180" fill="#3a332c"/><rect width="190" height="180" fill="#0a0a0c" opacity=".6"/><ellipse cx="250" cy="80" rx="28" ry="34" fill="#17140f"/><path d="M190 180c8-50 36-72 60-72s52 22 60 72z" fill="#1d2a44"/><text x="20" y="34" fill="#fff" font-family="Poppins" font-weight="700" font-size="17">October 2026</text><polyline points="24,120 150,130" stroke="#fff" stroke-width="4" fill="none"/><polyline points="24,120 150,62" stroke="#f5a623" stroke-width="4" fill="none"/>'],
+   ['Icon tags','Name tags with a round icon and a sub-label, popping in one by one.','<rect width="320" height="180" fill="#5d5247"/><ellipse cx="220" cy="78" rx="28" ry="34" fill="#17140f"/><path d="M160 180c8-50 36-72 60-72s52 22 60 72z" fill="#1d2a44"/>'+[0,1,2].map(i=>`<rect x="18" y="${34+i*42}" width="118" height="34" rx="17" fill="#fff"/><circle cx="36" cy="${51+i*42}" r="12" fill="#f5a623"/><rect x="56" y="${45+i*42}" width="64" height="10" rx="4" fill="#111"/>`).join('')],
+   ['Text over footage','One short phrase beside the speaker, no box, with an accent word.','<rect width="320" height="180" fill="#5d5247"/><ellipse cx="220" cy="78" rx="28" ry="34" fill="#17140f"/><path d="M160 180c8-50 36-72 60-72s52 22 60 72z" fill="#1d2a44"/><text x="22" y="86" fill="#fff" font-family="Poppins" font-weight="700" font-size="22">Riding on</text><text x="22" y="114" fill="#f5a623" font-family="Poppins" font-weight="700" font-size="22">three.</text>'],
+   ['Big number','One figure counts up beside the speaker, with its label and source.','<rect width="320" height="180" fill="#5d5247"/><rect width="170" height="180" fill="#0a0a0c" opacity=".45"/><ellipse cx="230" cy="78" rx="28" ry="34" fill="#17140f"/><path d="M170 180c8-50 36-72 60-72s52 22 60 72z" fill="#1d2a44"/><text x="22" y="96" fill="#f5a623" font-family="Poppins" font-weight="700" font-size="52">79%</text><rect x="24" y="112" width="110" height="8" rx="4" fill="#fff"/>'],
+   ['Agenda list','A vertical line with dots; each item builds as it is said, over a dimmed frame.','<rect width="320" height="180" fill="#2c2722"/><line x1="30" x2="30" y1="40" y2="146" stroke="#fff" stroke-width="2"/>'+[0,1,2].map(i=>`<circle cx="30" cy="${52+i*40}" r="7" fill="#fff"/><rect x="48" y="${47+i*40}" width="${150-i*24}" height="10" rx="4" fill="#fff"/>`).join('')],
+   ['Link pill','An outlined call to action with "link in the description" under it.','<rect width="320" height="180" fill="#5d5247"/><ellipse cx="160" cy="60" rx="26" ry="32" fill="#17140f"/><path d="M100 180c8-50 36-72 60-72s52 22 60 72z" fill="#1d2a44"/><rect x="66" y="108" width="188" height="34" rx="10" fill="#fff" stroke="#f5a623" stroke-width="3"/><rect x="92" y="121" width="136" height="9" rx="4" fill="#111"/><rect x="110" y="152" width="100" height="7" rx="3" fill="#fff"/>']
+  ];
+  document.getElementById('tpls').innerHTML=T.map(([n,d,svg])=>`<div class="tp"><div class="pic"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${n} example">${svg}</svg></div><div class="t"><h3>${n}</h3><p>${d}</p></div></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StyleCut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/app"><span class="mark"></span>StyleCut</a>
+  <div id="crumb"></div>
+  <div class="grow"></div>
+  <div id="jobs"></div>
+  <div id="who"></div>
+</header>
+<main id="view"></main>
+<div id="modal" class="modal hidden"><div class="modal-body"><button class="x" onclick="closeModal()">×</button><div id="modal-content"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!-- side_chart: line or slope chart on a dimmed side of the frame. Pair with a camera key in shift_right (chart left) or shift_left (chart right).
+params: {
+  side: "left" | "right",
+  title: "October 2026", title_at: 5.05, subtitle: "...",
+  x_labels: ["Sep 30","Oct 30"], y_min: -2, y_max: 6, zero_line: true, unit: "%",
+  axis_at: 6.3,
+  series: [{"label":"SPY","values":[0,-0.91],"color":"light"|"accent"|"negative","draw_at":6.4,"draw_s":1.8,
+            "end_label":"SPY  -0.91%","label_at":9.6,"label_pos":"below"|"above"}],
+  gap: {"between":[0,1],"text":"5.85-point gap","at":18.17},     (optional)
+  source: "Source: ..."
+} -->
+<style>
+#dim{position:absolute;inset:0}
+.lbl{position:absolute;white-space:nowrap;font:700 40px var(--fh);opacity:0}
+#title{position:absolute;color:#fff;font:700 68px var(--fh);opacity:0}
+#sub{position:absolute;color:rgba(255,255,255,.75);font:500 32px var(--fb);opacity:0}
+#gap{position:absolute;white-space:nowrap;color:#fff;font:700 42px var(--fh);opacity:0;text-align:right}
+#src{position:absolute;color:rgba(255,255,255,.9)}
+</style>
+<script>
+const L = (P.side||'left')==='left';
+const X0 = L?140:1280, X1 = L?640:1780;
+const YT = 300, YB = 760;
+const Y = v => YB - (v - P.y_min) / (P.y_max - P.y_min) * (YB - YT);
+const XS = i => X0 + (X1 - X0) * i / Math.max((P.x_labels||[0,1]).length - 1, 1);
+const COL = c => c==='accent'?TK.accent : c==='negative'?TK.negative : '#FFFFFF';
+function build(){
+  const root=document.getElementById('root');
+  const dir = L?'90deg':'270deg';
+  root.appendChild(el('div',{id:'dim',style:`background:linear-gradient(${dir},rgba(10,10,12,.78) 0%,rgba(10,10,12,.7) 38%,rgba(10,10,12,0) 58%)`}));
+  root.appendChild(el('div',{id:'title',style:`left:${X0}px;top:118px`},P.title||''));
+  root.appendChild(el('div',{id:'sub',style:`left:${X0}px;top:206px`},P.subtitle||''));
+  const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('width',1920); svg.setAttribute('height',1080); svg.style.cssText='position:absolute;inset:0';
+  const add=(tag,a)=>{const e=document.createElementNS(ns,tag);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));svg.appendChild(e);return e;};
+  const axis=[];
+  if(P.zero_line!==false && P.y_min<0 && P.y_max>0){
+    axis.push(add('line',{x1:X0,x2:X1,y1:Y(0),y2:Y(0),stroke:'rgba(255,255,255,.45)','stroke-width':3,'stroke-dasharray':'10 10'}));
+    const z=add('text',{x:X0-16,y:Y(0)+10,'text-anchor':'end',fill:'rgba(255,255,255,.6)','font-size':28,'font-family':TK.font_body,'font-weight':500}); z.textContent='0'+(P.unit||''); axis.push(z);
+  }
+  (P.x_labels||[]).forEach((lab,i)=>{const t=add('text',{x:XS(i),y:820,'text-anchor':'middle',fill:'rgba(255,255,255,.7)','font-size':28,'font-family':TK.font_body,'font-weight':500}); t.textContent=lab; axis.push(t);});
+  window.AXIS=axis;
+  window.SER=(P.series||[]).map(s=>{
+    const pts=s.values.map((v,i)=>[XS(i),Y(v)]);
+    const path=add('polyline',{points:'',fill:'none',stroke:COL(s.color),'stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round'});
+    const dot=add('circle',{cx:pts[pts.length-1][0],cy:pts[pts.length-1][1],r:11,fill:COL(s.color),opacity:0});
+    return {s,pts,path,dot};
+  });
+  if(P.gap){const [a,b]=P.gap.between, pa=SER[a].pts.at(-1), pb=SER[b].pts.at(-1);
+    const bx = L ? X1+28 : X1+28;
+    window.BR=add('path',{d:`M${bx} ${pa[1]} h14 V${pb[1]} h-14`,fill:'none',stroke:TK.accent,'stroke-width':5,opacity:0});}
+  root.appendChild(svg);
+  SER.forEach((o,i)=>{const end=o.pts.at(-1);const pos=o.s.label_pos||(i===0?'below':'above');
+    const d=el('div',{class:'lbl',style:`left:${X1-600}px;width:620px;text-align:right;top:${pos==='below'?end[1]+22:end[1]-78}px;color:${COL(o.s.color)}`},o.s.end_label||'');
+    root.appendChild(d); o.lbl=d;});
+  if(P.gap){const [a,b]=P.gap.between, ya=SER[a].pts.at(-1)[1], yb=SER[b].pts.at(-1)[1];
+    root.appendChild(el('div',{id:'gap',style:`left:${X1-420}px;width:420px;top:${(ya+yb)/2+18}px`},P.gap.text||''));}
+  if(P.source) root.appendChild(el('div',{id:'src',class:'src',style:`left:${X0}px;top:880px`},P.source));
+}
+function partial(pts,p){ // polyline drawn to fraction p of its length
+  if(p<=0) return [pts[0]]; const segs=[];let tot=0;
+  for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(d);tot+=d;}
+  let left=tot*p;const out=[pts[0]];
+  for(let i=1;i<pts.length;i++){if(left>=segs[i-1]){out.push(pts[i]);left-=segs[i-1];}else{const f=left/segs[i-1];out.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]);break;}}
+  return out;
+}
+function render(T){
+  document.getElementById('dim').style.opacity=prog(T,T0,0.3);
+  wordIn(document.getElementById('title'),T,P.title_at??T0+0.15);
+  wordIn(document.getElementById('sub'),T,(P.title_at??T0+0.15)+0.5);
+  const axAt=P.axis_at??T0+0.5;
+  AXIS.forEach(a=>a.style.opacity=prog(T,axAt,0.35));
+  const src=document.getElementById('src'); if(src) src.style.opacity=0.65*prog(T,axAt,0.35);
+  SER.forEach(o=>{const p=prog(T,o.s.draw_at,o.s.draw_s||1.8);
+    o.path.setAttribute('points',partial(o.pts,T>=o.s.draw_at?p:0).map(q=>q.join(',')).join(' '));
+    o.path.style.opacity=T>=o.s.draw_at?1:0;
+    o.dot.setAttribute('opacity',prog(T,o.s.draw_at+(o.s.draw_s||1.8),0.2));
+    wordIn(o.lbl,T,o.s.label_at??(o.s.draw_at+(o.s.draw_s||1.8)));});
+  if(P.gap){BR.setAttribute('opacity',prog(T,P.gap.at,0.35)); wordIn(document.getElementById('gap'),T,P.gap.at+0.4);}
+  rootFade(T);
+}
+</script>

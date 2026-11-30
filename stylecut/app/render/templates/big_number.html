@@ -1,0 +1,25 @@
+<!-- big_number: one number that counts up beside the speaker.
+params: { value: 79, decimals: 0, prefix: "", suffix: "%", label: "of active funds trailed the index", at: 43.2, count_s: 0.6, side: "left"|"right", source: "" } -->
+<style>
+#num{color:#fff;font:700 170px var(--fh);line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.4)}
+#lab{color:#fff;font:600 44px var(--fb);max-width:640px;margin-top:10px;text-shadow:0 4px 20px rgba(0,0,0,.45)}
+#src{margin-top:24px;color:#fff}
+</style>
+<script>
+function build(){
+  const root=document.getElementById('root'); const L=(P.side||'left')==='left';
+  root.appendChild(el('div',{id:'dim',style:`position:absolute;inset:0;opacity:0;background:linear-gradient(${L?'90deg':'270deg'},rgba(10,10,12,.55) 0%,rgba(10,10,12,.35) 32%,rgba(10,10,12,0) 52%)`}));
+  const box=el('div',{id:'box',style:`position:absolute;${L?'left':'right'}:130px;top:330px;text-align:${L?'left':'right'};opacity:0`});
+  box.appendChild(el('div',{id:'num'}));
+  box.appendChild(el('div',{id:'lab'},P.label||''));
+  if(P.source) box.appendChild(el('div',{id:'src',class:'src'},P.source));
+  root.appendChild(box);
+}
+function render(T){
+  document.getElementById('dim').style.opacity=prog(T,T0,0.25);
+  const at=P.at??T0, b=document.getElementById('box'); popIn(b,T,at);
+  const p=prog(T,at,P.count_s??0.6), v=(P.value||0)*p;
+  document.getElementById('num').innerHTML=`${P.prefix||''}<span class="acc">${v.toFixed(P.decimals||0)}</span>${P.suffix||''}`;
+  rootFade(T);
+}
+</script>

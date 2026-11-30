@@ -1,0 +1,19 @@
+<!-- text_over: one short phrase over the footage, no box. Mark accent words with *stars*.
+params: { text: "Riding on *three*.", at: 27.1, side: "left"|"right"|"center", size: 72, dim: true } -->
+<style>#ph{position:absolute;color:#fff;font:700 72px var(--fh);text-shadow:0 4px 22px rgba(0,0,0,.45);max-width:760px;line-height:1.2}</style>
+<script>
+let WS=[];
+function build(){
+  const root=document.getElementById('root'); const side=P.side||'left';
+  if(P.dim) root.appendChild(el('div',{id:'dim',style:`position:absolute;inset:0;opacity:0;background:linear-gradient(${side==='left'?'90deg':'270deg'},rgba(10,10,12,.5) 0%,rgba(10,10,12,0) 50%)`}));
+  const pos = side==='center' ? 'left:0;right:0;max-width:none;text-align:center;top:140px' : side==='left' ? 'left:130px;top:380px' : 'right:130px;top:380px;text-align:right';
+  const ph=el('div',{id:'ph',style:pos+(P.size?`;font-size:${P.size}px`:'')});
+  richWords(P.text||'').forEach((w,i)=>{const s=el('span',{class:'w'+(w.accent?' acc':'')},w.w);ph.appendChild(s);ph.appendChild(document.createTextNode(' '));WS.push(s);});
+  root.appendChild(ph);
+}
+function render(T){
+  const d=document.getElementById('dim'); if(d) d.style.opacity=prog(T,T0,0.25);
+  const at=P.at??T0; WS.forEach((s,i)=>wordIn(s,T,at+(P.word_gap??0.12)*i));
+  rootFade(T);
+}
+</script>

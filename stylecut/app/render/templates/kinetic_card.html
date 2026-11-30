@@ -1,0 +1,41 @@
+<!-- kinetic_card: full-screen panel, words appear in sync with speech.
+params: {
+  lines:  [[{"text":"The","t":20.2}, {"text":"biggest","t":20.3,"accent":true}], [...]],
+  marker: {"from": 9, "to": 10, "t": 23.7}      (optional, word indices across all lines)
+  source: "Source: ..."                          (optional)
+} -->
+<style>
+#bg{position:absolute;inset:0}
+#panel{position:absolute;left:96px;top:96px;right:96px;bottom:96px;border-radius:40px}
+#txt{position:absolute;left:150px;right:150px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 88px var(--fh);line-height:1.45;text-align:center}
+#txt .w{position:relative;z-index:1;margin:0 .14em}
+#mk{position:absolute;border-radius:8px;z-index:0}
+#src{position:absolute;left:0;right:0;bottom:130px;text-align:center;color:#8A8A8A}
+</style>
+<script>
+let WORDS=[];
+function build(){
+  const root=document.getElementById('root');
+  root.appendChild(el('div',{id:'bg',style:`background:${TK.canvas}`}));
+  root.appendChild(el('div',{id:'panel',style:`background:${TK.panel}`}));
+  const mk=el('div',{id:'mk',style:`background:${TK.accent}`}); root.appendChild(mk);
+  const txt=el('div',{id:'txt'}); root.appendChild(txt);
+  (P.lines||[]).forEach(line=>{
+    const row=el('div',{style:'position:relative'});
+    line.forEach(w=>{const s=el('span',{class:'w'+(w.accent?' acc':'')},w.text);row.appendChild(s);WORDS.push([s,w.t]);});
+    txt.appendChild(row);
+  });
+  if(P.source) root.appendChild(el('div',{id:'src',class:'src'},P.source));
+}
+function render(T){
+  WORDS.forEach(([s,t])=>wordIn(s,T,t));
+  const m=P.marker, mk=document.getElementById('mk');
+  if(m && WORDS[m.from] && WORDS[m.to]){
+    const a=WORDS[m.from][0].getBoundingClientRect(), b=WORDS[m.to][0].getBoundingClientRect();
+    const p=prog(T,m.t,0.35);
+    mk.style.left=(a.left-14)+'px'; mk.style.top=(a.top+8)+'px'; mk.style.height=(a.height-10)+'px';
+    mk.style.width=((b.right-a.left+28)*p)+'px';
+  }
+  const src=document.getElementById('src'); if(src) src.style.opacity=0.65*prog(T,T0+0.3,0.3);
+}
+</script>

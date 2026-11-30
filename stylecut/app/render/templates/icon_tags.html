@@ -1,0 +1,29 @@
+<!-- icon_tags: stacked name tags with a round accent icon, beside the speaker.
+params: { side: "left"|"right", items: [{"label":"Nvidia","sub":"NVDA","icon":"chip","at":32.25}], dim: true }
+icons: chip phone cloud chart bank dollar globe oil gold house shield clock user check -->
+<style>
+.tag{display:flex;align-items:center;gap:22px;background:#fff;border-radius:999px;padding:14px 40px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0}
+.ic{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.tl{font:700 46px var(--fh);color:var(--ink);line-height:1.05}
+.ts{font:600 22px var(--fb);color:#8A8A8A;letter-spacing:2px}
+</style>
+<script>
+const L=(P.side||'left')==='left'; let TAGS=[];
+function build(){
+  const root=document.getElementById('root');
+  if(P.dim!==false) root.appendChild(el('div',{id:'dim',style:`position:absolute;inset:0;opacity:0;background:linear-gradient(${L?'90deg':'270deg'},rgba(10,10,12,.45) 0%,rgba(10,10,12,.3) 30%,rgba(10,10,12,0) 50%)`}));
+  const col=el('div',{style:`position:absolute;${L?'left':'right'}:120px;top:${540-(P.items.length*118)/2}px;display:flex;flex-direction:column;align-items:${L?'flex-start':'flex-end'};gap:28px`});
+  P.items.forEach(it=>{
+    const t=el('div',{class:'tag',style:`transform-origin:${L?'left':'right'} center`});
+    t.appendChild(el('div',{class:'ic',style:`background:${TK.accent}`},`<svg viewBox="0 0 32 32" width="44" height="44">${ICON_SVG[it.icon]||ICON_SVG.check}</svg>`));
+    t.appendChild(el('div',{style:'display:flex;flex-direction:column'},`<span class="tl">${it.label}</span>${it.sub?`<span class="ts">${it.sub}</span>`:''}`));
+    col.appendChild(t); TAGS.push([t,it.at]);
+  });
+  root.appendChild(col);
+}
+function render(T){
+  const d=document.getElementById('dim'); if(d) d.style.opacity=prog(T,T0,0.25);
+  TAGS.forEach(([t,at])=>{const p=prog(T,at,0.3);t.style.opacity=p;t.style.transform=`translateX(${(1-p)*(L?-30:30)}px) scale(${0.92+0.08*p})`;});
+  rootFade(T);
+}
+</script>
